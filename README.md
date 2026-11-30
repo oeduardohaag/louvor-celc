@@ -59,3 +59,10 @@ louvor-celc/
 ├── logout.php                 # Encerramento de sessão
 ├── membros.php                # Listagem de membros
 └── musicas.php                # Listagem de músicas
+```
+
+## Como Executar Localmente
+1. Necessário ter o XAMPP instalado no computador
+2. Faça um git clone dentro da pasta htdocs, do XAMPP
+3. Ligue o Apache e o MySQL
+4. Em seu navegador, digite a URL: localhost/louvor-celc
