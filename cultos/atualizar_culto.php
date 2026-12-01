@@ -13,7 +13,7 @@ $membros = $_POST['membros'] ?? [];
 
 // Valida os campos obrigatórios
 if ($id <= 0 || $titulo === '' || $data === '' || $horario === '') {
-    $_SESSION['erro_form'] = "Preencha título, data e horário do culto.";
+    $_SESSION['erro'] = "Preencha título, data e horário do culto.";
     header("Location: editar_culto.php?id={$id}");
     exit;
 }
@@ -30,14 +30,14 @@ try {
     $stmtFotosAntigas->execute([$id]);
     $fotosAntigas = $stmtFotosAntigas->fetchAll(PDO::FETCH_COLUMN);
 
-    // Recria o repertório na tabela repertorio
+    // Recria o repertório na tabela
     $pdo->prepare("DELETE FROM repertorio WHERE culto_id = ?")->execute([$id]);
 
     $stmtRep = $pdo->prepare("INSERT INTO repertorio (culto_id, musica_id, tom, foto) VALUES (?, ?, ?, ?)");
     $fotosMantidas = [];
 
     foreach ($musicas as $idx => $item) {
-        $musicaId = intval($item['musica_id'] ?? 0);
+        $musicaId = $item['musica_id'] ?? 0;
         $tom = trim($item['tom'] ?? '');
         $fotoAtual = trim($item['foto_atual'] ?? '');
         $fotoPath = $fotoAtual !== '' ? $fotoAtual : null;
@@ -95,7 +95,7 @@ try {
     exit;
 } catch (Exception $e) {
     $pdo->rollBack();
-    $_SESSION['erro_form'] = $e->getMessage() ?: "Erro ao atualizar culto. Tente novamente.";
+    $_SESSION['erro'] = $e->getMessage() ?: "Erro ao atualizar culto. Tente novamente.";
     header("Location: editar_culto.php?id={$id}");
     exit;
 }

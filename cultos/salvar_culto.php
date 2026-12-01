@@ -26,7 +26,7 @@ try {
 
     // Insere o repertório na tabela repertorio (id, culto_id, musica_id, tom, foto)
     $stmtRepertorio = $pdo->prepare("INSERT INTO repertorio (culto_id, musica_id, tom, foto) VALUES (?, ?, ?, ?)");
-
+    
     // Percorre cada música enviada no array, mantendo o índice  e os dados da linha ($item)
     foreach ($musicas as $idx => $item) {
         $musicaId = $item['musica_id'];

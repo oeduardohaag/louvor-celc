@@ -38,3 +38,12 @@ CREATE TABLE culto_membros (
     FOREIGN KEY (culto_id) REFERENCES cultos(id) ON DELETE CASCADE,
     FOREIGN KEY (membro_id) REFERENCES membros(id) ON DELETE CASCADE
 );
+
+INSERT INTO membros (nome, email, senha, funcao, lider)
+VALUES (
+    'Eduardo Haag',
+    'eduardohaag@gmail.com',
+    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+    'Baixo  ',
+    1
+);

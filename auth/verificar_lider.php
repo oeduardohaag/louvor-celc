@@ -1,12 +1,8 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 require_once __DIR__ . "/verificar_login.php";
 require_once __DIR__ . "/../config/conexao.php";
 
-$usuarioId = intval($_SESSION['usuario_id'] ?? 0);
+$usuarioId = $_SESSION['usuario_id'] ?? 0;
 
 $stmtLider = $pdo->prepare("SELECT lider FROM membros WHERE id = ?");
 $stmtLider->execute([$usuarioId]);

@@ -2,14 +2,9 @@
 require "../auth/verificar_login.php";
 require_once "../config/conexao.php";
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 $id = $_GET['id'] ?? $_POST['id'] ?? 0;
 
-$erro = $_SESSION['erro_form'] ?? '';
-unset($_SESSION['erro_form']);
+$erro = $_SESSION['erro'] ?? '';
 
 $musicasLista = $pdo->query("SELECT id, nome, versao FROM musicas ORDER BY nome ASC")->fetchAll(PDO::FETCH_ASSOC);
 $membrosLista = $pdo->query("SELECT id, nome, funcao FROM membros ORDER BY nome ASC")->fetchAll(PDO::FETCH_ASSOC);

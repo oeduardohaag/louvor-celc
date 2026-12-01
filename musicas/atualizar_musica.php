@@ -2,8 +2,8 @@
 require "../auth/verificar_login.php";
 include "../config/conexao.php";
 
-$id    = $_POST['id'];
-$nome  = $_POST['nome'];
+$id     = $_POST['id'];
+$nome   = $_POST['nome'];
 $versao = $_POST['versao'];
 
 $sql  = "UPDATE musicas SET nome = ?, versao = ? WHERE id = ?";
