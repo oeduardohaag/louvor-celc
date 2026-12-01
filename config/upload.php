@@ -10,12 +10,12 @@ function salvarImagemCifra(array $arquivo): array
         'image/webp' => 'webp',
     ];
 
-    // 0. Nenhum dado de arquivo recebido (foto é opcional)
+    // Nenhum dado de arquivo recebido (foto é opcional)
     if (empty($arquivo)) {
         return ['ok' => true, 'arquivo' => null];
     }
 
-    // 1. Verifica a estrutura do upload
+    // Verifica a estrutura do upload
     if (!isset($arquivo['error']) || is_array($arquivo['error'])) {
         return ['ok' => false, 'erro' => 'Dados de upload inválidos.'];
     }
@@ -41,17 +41,17 @@ function salvarImagemCifra(array $arquivo): array
         ];
     }
 
-    // 2. Verifica o arquivo temporário
+    // Verifica o arquivo temporário
     if (empty($arquivo['tmp_name']) || !is_uploaded_file($arquivo['tmp_name'])) {
         return ['ok' => false, 'erro' => 'Arquivo temporário inválido.'];
     }
 
-    // 3. Valida o tamanho
+    // Valida o tamanho
     if ($arquivo['size'] > $maxBytes) {
         return ['ok' => false, 'erro' => 'A imagem deve ter no máximo 2 MB.'];
     }
 
-    // 4. Identifica o tipo real do arquivo (não confia na extensão enviada)
+    // Identifica o tipo real do arquivo (não confia na extensão enviada)
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mime = $finfo->file($arquivo['tmp_name']);
 
@@ -59,12 +59,12 @@ function salvarImagemCifra(array $arquivo): array
         return ['ok' => false, 'erro' => 'Envie uma imagem JPG, PNG ou WebP.'];
     }
 
-    // 4.1 Confirma que o conteúdo é realmente uma imagem
+    // Confirma que o conteúdo é realmente uma imagem
     if (@getimagesize($arquivo['tmp_name']) === false) {
         return ['ok' => false, 'erro' => 'O arquivo enviado não é uma imagem válida.'];
     }
 
-    // 5. Define a pasta de destino
+    // Define a pasta de destino
     $pasta = dirname(__DIR__) . '/uploads/cifras/';
 
     if (!is_dir($pasta)) {
@@ -73,12 +73,12 @@ function salvarImagemCifra(array $arquivo): array
         }
     }
 
-    // 6. Verifica a permissão de escrita
+    // Verifica a permissão de escrita
     if (!is_writable($pasta)) {
         return ['ok' => false, 'erro' => 'A pasta de fotos não permite escrita.'];
     }
 
-    // 6.1 Impede execução de scripts dentro da pasta de uploads (Apache)
+    // Impede execução de scripts dentro da pasta de uploads (Apache)
     $htaccess = $pasta . '.htaccess';
     if (!file_exists($htaccess)) {
         @file_put_contents(
@@ -87,12 +87,12 @@ function salvarImagemCifra(array $arquivo): array
         );
     }
 
-    // 7. Gera nome único
+    // Gera nome único
     $extensao = $permitidos[$mime];
     $nomeFinal = bin2hex(random_bytes(16)) . '.' . $extensao;
     $destino = $pasta . $nomeFinal;
 
-    // 8. Salva a imagem
+    // Salva a imagem
     if (!move_uploaded_file($arquivo['tmp_name'], $destino)) {
         $ultimoErro = error_get_last();
         error_log('Falha no upload: ' . ($ultimoErro['message'] ?? 'erro desconhecido'));
@@ -100,7 +100,7 @@ function salvarImagemCifra(array $arquivo): array
         return ['ok' => false, 'erro' => 'Falha ao salvar a imagem no servidor.'];
     }
 
-    // 9. Retorna sucesso com nome e caminho relativo
+    // Retorna sucesso com nome e caminho relativo
     $caminhoRelativo = 'uploads/cifras/' . $nomeFinal;
 
     return [
