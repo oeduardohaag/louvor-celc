@@ -1,17 +1,20 @@
 <?php
-require "../auth/verificar_login.php";
-include "../config/conexao.php";
+require "../auth/verificar_lider.php";
+require_once "../config/conexao.php";
 
-$id = $_GET['id'];
+$id = $_GET['id'] ?? 0;
 
-// Busca apenas o membro com esse ID
-$sql  = "SELECT * FROM membros WHERE id = ?";
+$erro = $_SESSION['erro_form'] ?? '';
+unset($_SESSION['erro_form']);
+
+$sql = "SELECT * FROM membros WHERE id = ?";
 $stmt = $pdo->prepare($sql);
 $stmt->execute([$id]);
 $membro = $stmt->fetch(PDO::FETCH_ASSOC);
 
 $funcoesDisponiveis = ['Vocal', 'Violão', 'Guitarra', 'Teclado', 'Baixo', 'Bateria'];
 $funcaoAtual = $membro['funcao'] ?? '';
+$liderAtual = $membro['lider'] ?? 0;
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -52,6 +55,11 @@ $funcaoAtual = $membro['funcao'] ?? '';
         </div>
 
         <form action="atualizar_membro.php" method="POST" class="form-card">
+            <?php if ($erro !== ''): ?>
+                <div class="alert alert-danger">
+                    <?= htmlspecialchars($erro) ?>
+                </div>
+            <?php endif; ?>
 
             <input type="hidden" name="id" value="<?= $membro['id'] ?>">
 
@@ -67,14 +75,25 @@ $funcaoAtual = $membro['funcao'] ?? '';
                     value="<?= htmlspecialchars($membro['email']) ?>" placeholder="exemplo@email.com" required>
             </div>
 
-            <div class="form-group">
-                <label class="form-label" for="funcao">Função / Instrumento Principal *</label>
-                <select class="form-select" id="funcao" name="funcao" required>
-                    <option value="">Selecione uma função</option>
-                    <?php foreach ($funcoesDisponiveis as $funcao): ?>
-                        <option value="<?= $funcao ?>" <?= ($funcaoAtual === $funcao) ? 'selected' : '' ?>><?= $funcao ?></option>
-                    <?php endforeach; ?>
-                </select>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="funcao">Função / Instrumento Principal *</label>
+                    <select class="form-select" id="funcao" name="funcao" required>
+                        <option value="">Selecione uma função</option>
+                        <?php foreach ($funcoesDisponiveis as $funcao): ?>
+                            <option value="<?= $funcao ?>" <?= ($funcaoAtual === $funcao) ? 'selected' : '' ?>><?= $funcao ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="lider">Líder do Ministério? *</label>
+                    <select class="form-select" id="lider" name="lider" required>
+                        <option value="0" <?= ($liderAtual === 0) ? 'selected' : '' ?>>Não</option>
+                        <option value="1" <?= ($liderAtual === 1) ? 'selected' : '' ?>>Sim</option>
+                    </select>
+                </div>
             </div>
 
             <div class="form-actions">

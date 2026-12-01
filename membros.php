@@ -1,6 +1,12 @@
 <?php
 require "auth/verificar_login.php";
-include "config/conexao.php";
+require_once "config/conexao.php";
+
+$usuarioId = $_SESSION['usuario_id'] ?? 0;
+$stmtLider = $pdo->prepare("SELECT lider FROM membros WHERE id = ?");
+$stmtLider->execute([$usuarioId]);
+$verificarLideranca =  $stmtLider->fetchColumn() === 1;
+$_SESSION['usuario_lider'] = $verificarLideranca ? 1 : 0;
 
 $sql = "SELECT * FROM membros ORDER BY id DESC";
 $membros = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
@@ -42,7 +48,9 @@ $cadastro = $_GET['cadastro'] ?? ($_GET['msg'] ?? '');
                 <h2 class="page-title">Gestão de Membros</h2>
                 <p class="page-subtitle">Lista de integrantes do ministério com suas respectivas funções principais</p>
             </div>
-            <a href="membros/novo_membro.php" class="btn btn-primary-gold">Cadastrar Membro</a>
+            <?php if ($verificarLideranca): ?>
+                <a href="membros/novo_membro.php" class="btn btn-primary-gold">Cadastrar Membro</a>
+            <?php endif; ?>
         </div>
 
         <?php if ($cadastro === 'ok' || $cadastro === 'criado'): ?>
@@ -66,13 +74,15 @@ $cadastro = $_GET['cadastro'] ?? ($_GET['msg'] ?? '');
                         <th>Nome</th>
                         <th>E-mail</th>
                         <th>Função / Instrumento</th>
-                        <th class="col-actions-header">Ações</th>
+                        <?php if ($verificarLideranca): ?>
+                            <th class="col-actions-header">Ações</th>
+                        <?php endif; ?>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($membros)): ?>
                         <tr>
-                            <td colspan="4" class="page-subtitle">Nenhum membro cadastrado ainda.</td>
+                            <td colspan="<?= $verificarLideranca ? 5 : 4 ?>" class="page-subtitle">Nenhum membro cadastrado ainda.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($membros as $membro): ?>
@@ -84,15 +94,17 @@ $cadastro = $_GET['cadastro'] ?? ($_GET['msg'] ?? '');
                                 <td>
                                     <span class="badge-instrumento"><?= htmlspecialchars($membro['funcao']) ?></span>
                                 </td>
-                                <td class="col-actions">
-                                    <div class="table-actions-group">
-                                        <a href="membros/editar_membro.php?id=<?= $membro['id'] ?>"
-                                            class="btn-card-action btn-editar">Editar</a>
-                                        <a href="membros/excluir_membro.php?id=<?= $membro['id'] ?>"
-                                            class="btn-card-action btn-excluir"
-                                            onclick="return confirm('Deseja realmente excluir este membro?');">Excluir</a>
-                                    </div>
-                                </td>
+                                <?php if ($verificarLideranca): ?>
+                                    <td class="col-actions">
+                                        <div class="table-actions-group">
+                                            <a href="membros/editar_membro.php?id=<?= $membro['id'] ?>"
+                                                class="btn-card-action btn-editar">Editar</a>
+                                            <a href="membros/excluir_membro.php?id=<?= $membro['id'] ?>"
+                                                class="btn-card-action btn-excluir"
+                                                onclick="return confirm('Deseja realmente excluir este membro?');">Excluir</a>
+                                        </div>
+                                    </td>
+                                <?php endif; ?>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>

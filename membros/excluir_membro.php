@@ -1,5 +1,5 @@
 <?php
-require "../auth/verificar_login.php";
+require "../auth/verificar_lider.php";
 include "../config/conexao.php";
 
 $id = $_GET['id'];

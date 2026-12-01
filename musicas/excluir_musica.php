@@ -8,5 +8,5 @@ $sql  = "DELETE FROM musicas WHERE id = ?";
 $stmt = $pdo->prepare($sql);
 $stmt->execute([$id]);
 
-header("Location: ../musicas?musica=deletada");
+header("Location: ../musicas.php?musica=deletada");
 ?>

@@ -2,9 +2,14 @@
 require "../auth/verificar_login.php";
 require_once "../config/conexao.php";
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $id = $_GET['id'] ?? $_POST['id'] ?? 0;
 
-$erro = '';
+$erro = $_SESSION['erro_form'] ?? '';
+unset($_SESSION['erro_form']);
 
 $musicasLista = $pdo->query("SELECT id, nome, versao FROM musicas ORDER BY nome ASC")->fetchAll(PDO::FETCH_ASSOC);
 $membrosLista = $pdo->query("SELECT id, nome, funcao FROM membros ORDER BY nome ASC")->fetchAll(PDO::FETCH_ASSOC);
@@ -64,13 +69,13 @@ $tonsDisponiveis = [
             </div>
         </div>
 
-        <?php if ($erro): ?>
-            <div class="alert alert-danger">
-                <?= htmlspecialchars($erro) ?>
-            </div>
-        <?php endif; ?>
-
         <form action="atualizar_culto.php" method="POST" enctype="multipart/form-data" class="form-card">
+            <?php if ($erro !== ''): ?>
+                <div class="alert alert-danger">
+                    <?= htmlspecialchars($erro) ?>
+                </div>
+            <?php endif; ?>
+
             <input type="hidden" name="id" value="<?= $id ?>">
 
             <div class="form-group">
@@ -97,16 +102,17 @@ $tonsDisponiveis = [
                 <?php
                 $linhasMusicas = !empty($repertorioAtual) ? $repertorioAtual : [['musica_id' => '', 'tom' => '', 'foto' => '']];
                 foreach ($linhasMusicas as $idx => $rep):
-                ?>
+                    ?>
                     <div class="dinamico-linha">
                         <input type="hidden" name="musicas[<?= $idx ?>][foto_atual]"
                             value="<?= htmlspecialchars($rep['foto'] ?? '') ?>">
 
                         <select class="form-select select-musica" name="musicas[<?= $idx ?>][musica_id]" required>
-                            <option value="" disabled <?= empty($rep['musica_id']) ? 'selected' : '' ?>>Selecione a música</option>
+                            <option value="" disabled <?= empty($rep['musica_id']) ? 'selected' : '' ?>>Selecione a música
+                            </option>
                             <?php foreach ($musicasLista as $m): ?>
                                 <option value="<?= $m['id'] ?>" <?= ($m['id'] == $rep['musica_id']) ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($m['nome']) ?><?= !empty($m['versao']) ? ' (' . htmlspecialchars($m['versao']) . ')' : '' ?>
+                                    <?= htmlspecialchars($m['nome']) ?>        <?= !empty($m['versao']) ? ' (' . htmlspecialchars($m['versao']) . ')' : '' ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -122,7 +128,8 @@ $tonsDisponiveis = [
                             <input class="input-file-cifra" type="file" name="musicas[<?= $idx ?>][foto]" accept="image/*"
                                 title="Substituir foto da cifra">
                             <?php if (!empty($rep['foto'])): ?>
-                                <a class="link-cifra-atual" href="../<?= htmlspecialchars($rep['foto']) ?>" target="_blank">Ver cifra atual</a>
+                                <a class="link-cifra-atual" href="../<?= htmlspecialchars($rep['foto']) ?>" target="_blank">Ver
+                                    cifra atual</a>
                             <?php endif; ?>
                         </div>
 
@@ -137,10 +144,11 @@ $tonsDisponiveis = [
                 <?php
                 $linhasMembros = !empty($escalaAtual) ? $escalaAtual : [''];
                 foreach ($linhasMembros as $membroSelecionado):
-                ?>
+                    ?>
                     <div class="dinamico-linha">
                         <select class="form-select select-membro" name="membros[]">
-                            <option value="" disabled <?= empty($membroSelecionado) ? 'selected' : '' ?>>Selecione o membro e função</option>
+                            <option value="" disabled <?= empty($membroSelecionado) ? 'selected' : '' ?>>Selecione o membro e
+                                função</option>
                             <?php foreach ($membrosLista as $mb): ?>
                                 <option value="<?= $mb['id'] ?>" <?= ($mb['id'] == $membroSelecionado) ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($mb['nome']) ?> - <?= htmlspecialchars($mb['funcao']) ?>

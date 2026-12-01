@@ -1,11 +1,14 @@
 <?php
-require "../auth/verificar_login.php";
-require '../config/conexao.php';
+require "../auth/verificar_lider.php";
+require_once "../config/conexao.php";
 
-$erro   = null;
+$erro   = $_SESSION['erro_form'] ?? null;
+unset($_SESSION['erro_form']);
+
 $nome   = '';
 $email  = '';
 $funcao = '';
+$lider  = 0;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nome      = trim($_POST['nome'] ?? '');
@@ -13,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $senha     = $_POST['senha'] ?? '';
     $confirmar = $_POST['confirmar'] ?? '';
     $funcao    = trim($_POST['funcao'] ?? '');
+    $lider     = (isset($_POST['lider']) && $_POST['lider'] === '1') ? 1 : 0;
 
     if ($nome === '' || $email === '' || $senha === '' || $funcao === '') {
         $erro = "Preencha todos os campos.";
@@ -32,15 +36,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hash = password_hash($senha, PASSWORD_DEFAULT);
 
             $stmt = $pdo->prepare(
-                "INSERT INTO membros (nome, email, senha, funcao) VALUES (?, ?, ?, ?)"
+                "INSERT INTO membros (nome, email, senha, funcao, lider) VALUES (?, ?, ?, ?, ?)"
             );
-            $stmt->execute([$nome, $email, $hash, $funcao]);
+            $stmt->execute([$nome, $email, $hash, $funcao, $lider]);
 
             header("Location: ../membros.php?cadastro=ok");
             exit;
         }
     }
 }
+
+$funcoesDisponiveis = ['Vocal', 'Violão', 'Guitarra', 'Teclado', 'Baixo', 'Bateria'];
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -80,13 +86,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </div>
 
-        <?php if ($erro): ?>
-            <div class="alert alert-danger">
-                <?= htmlspecialchars($erro) ?>
-            </div>
-        <?php endif; ?>
-
         <form method="POST" class="form-card">
+            <?php if ($erro): ?>
+                <div class="alert alert-danger">
+                    <?= htmlspecialchars($erro) ?>
+                </div>
+            <?php endif; ?>
 
             <div class="form-group">
                 <label class="form-label" for="nome">Nome Completo *</label>
@@ -111,17 +116,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     placeholder="••••••••" required>
             </div>
 
-            <div class="form-group">
-                <label class="form-label" for="funcao">Função / Instrumento Principal *</label>
-                <select class="form-select" id="funcao" name="funcao" required>
-                    <option value="">Selecione uma função</option>
-                    <option value="Vocal" <?= $funcao === 'Vocal' ? 'selected' : '' ?>>Vocal</option>
-                    <option value="Violão" <?= $funcao === 'Violão' ? 'selected' : '' ?>>Violão</option>
-                    <option value="Guitarra" <?= $funcao === 'Guitarra' ? 'selected' : '' ?>>Guitarra</option>
-                    <option value="Teclado" <?= $funcao === 'Teclado' ? 'selected' : '' ?>>Teclado</option>
-                    <option value="Baixo" <?= $funcao === 'Baixo' ? 'selected' : '' ?>>Baixo</option>
-                    <option value="Bateria" <?= $funcao === 'Bateria' ? 'selected' : '' ?>>Bateria</option>
-                </select>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="funcao">Função / Instrumento Principal *</label>
+                    <select class="form-select" id="funcao" name="funcao" required>
+                        <option value="">Selecione uma função</option>
+                        <?php foreach ($funcoesDisponiveis as $f): ?>
+                            <option value="<?= $f ?>" <?= $funcao === $f ? 'selected' : '' ?>><?= $f ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="lider">Líder do Ministério? *</label>
+                    <select class="form-select" id="lider" name="lider" required>
+                        <option value="0" <?= $lider === 0 ? 'selected' : '' ?>>Não</option>
+                        <option value="1" <?= $lider === 1 ? 'selected' : '' ?>>Sim</option>
+                    </select>
+                </div>
             </div>
 
             <div class="form-actions">

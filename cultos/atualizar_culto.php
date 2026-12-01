@@ -1,21 +1,20 @@
 <?php
 require "../auth/verificar_login.php";
 require_once "../config/conexao.php";
+require_once "../config/upload.php";
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../index.php");
-    exit;
-}
-
-$id      = $_POST['id'] ?? 0;
-$titulo  = trim($_POST['titulo'] ?? '');
-$data    = $_POST['data'] ?? '';
+// Recebe os dados do formulário
+$id = $_POST['id'] ?? 0;
+$titulo = trim($_POST['titulo'] ?? '');
+$data = $_POST['data'] ?? '';
 $horario = $_POST['horario'] ?? '';
 $musicas = $_POST['musicas'] ?? [];
 $membros = $_POST['membros'] ?? [];
 
+// Valida os campos obrigatórios
 if ($id <= 0 || $titulo === '' || $data === '' || $horario === '') {
-    header("Location: editar_culto.php?id={$id}&erro=campos_obrigatorios");
+    $_SESSION['erro_form'] = "Preencha título, data e horário do culto.";
+    header("Location: editar_culto.php?id={$id}");
     exit;
 }
 
@@ -23,8 +22,8 @@ try {
     $pdo->beginTransaction();
 
     // Atualiza os dados principais do culto
-    $stmtUpd = $pdo->prepare("UPDATE cultos SET nome = ?, data_culto = ?, hora_culto = ? WHERE id = ?");
-    $stmtUpd->execute([$titulo, $data, $horario, $id]);
+    $stmtUpdate = $pdo->prepare("UPDATE cultos SET nome = ?, data_culto = ?, hora_culto = ? WHERE id = ?");
+    $stmtUpdate->execute([$titulo, $data, $horario, $id]);
 
     // Busca fotos antigas vinculadas ao culto para limpeza caso sejam substituídas ou removidas
     $stmtFotosAntigas = $pdo->prepare("SELECT foto FROM repertorio WHERE culto_id = ? AND foto IS NOT NULL AND foto != ''");
@@ -35,32 +34,32 @@ try {
     $pdo->prepare("DELETE FROM repertorio WHERE culto_id = ?")->execute([$id]);
 
     $stmtRep = $pdo->prepare("INSERT INTO repertorio (culto_id, musica_id, tom, foto) VALUES (?, ?, ?, ?)");
-    $uploadDir = '../uploads/cifras/';
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0777, true);
-    }
-
     $fotosMantidas = [];
 
     foreach ($musicas as $idx => $item) {
-        $musicaId  = $item['musica_id'] ?? 0;
-        $tom       = trim($item['tom'] ?? '');
+        $musicaId = intval($item['musica_id'] ?? 0);
+        $tom = trim($item['tom'] ?? '');
         $fotoAtual = trim($item['foto_atual'] ?? '');
-        $fotoPath  = $fotoAtual !== '' ? $fotoAtual : null;
+        $fotoPath = $fotoAtual !== '' ? $fotoAtual : null;
 
         if ($musicaId > 0 && $tom !== '') {
-            // Se o usuário enviou uma nova foto de cifra nesta linha
-            if (
-                isset($_FILES['musicas']['error'][$idx]['foto']) &&
-                $_FILES['musicas']['error'][$idx]['foto'] === UPLOAD_ERR_OK
-            ) {
-                $tmpName  = $_FILES['musicas']['tmp_name'][$idx]['foto'];
-                $origName = basename($_FILES['musicas']['name'][$idx]['foto']);
-                $ext      = pathinfo($origName, PATHINFO_EXTENSION);
-                $fileName = time() . '_' . uniqid() . '.' . $ext;
+            if (isset($_FILES['musicas']['name'][$idx]['foto'])) {
+                $arquivoLinha = [
+                    'name' => $_FILES['musicas']['name'][$idx]['foto'],
+                    'type' => $_FILES['musicas']['type'][$idx]['foto'] ?? '',
+                    'tmp_name' => $_FILES['musicas']['tmp_name'][$idx]['foto'],
+                    'error' => $_FILES['musicas']['error'][$idx]['foto'],
+                    'size' => $_FILES['musicas']['size'][$idx]['foto'],
+                ];
 
-                if (move_uploaded_file($tmpName, $uploadDir . $fileName)) {
-                    $fotoPath = 'uploads/cifras/' . $fileName;
+                $resultadoUpload = salvarImagemCifra($arquivoLinha);
+
+                if (!$resultadoUpload['ok']) {
+                    throw new Exception($resultadoUpload['erro']);
+                }
+
+                if ($resultadoUpload['arquivo'] !== null) {
+                    $fotoPath = $resultadoUpload['caminho'] ?? ('uploads/cifras/' . $resultadoUpload['arquivo']);
                 }
             }
 
@@ -74,8 +73,8 @@ try {
 
     // Remove do servidor arquivos de cifras que não são mais usados
     foreach ($fotosAntigas as $fotoAntiga) {
-        if (!in_array($fotoAntiga, $fotosMantidas, true) && file_exists('../' . $fotoAntiga)) {
-            @unlink('../' . $fotoAntiga);
+        if (!in_array($fotoAntiga, $fotosMantidas, true)) {
+            apagarFotoCifra($fotoAntiga);
         }
     }
 
@@ -96,7 +95,8 @@ try {
     exit;
 } catch (Exception $e) {
     $pdo->rollBack();
-    header("Location: editar_culto.php?id={$id}&erro=falha_atualizar");
+    $_SESSION['erro_form'] = $e->getMessage() ?: "Erro ao atualizar culto. Tente novamente.";
+    header("Location: editar_culto.php?id={$id}");
     exit;
 }
 ?>

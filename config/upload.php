@@ -6,7 +6,7 @@ function salvarImagemCifra(array $arquivo): array
 
     $permitidos = [
         'image/jpeg' => 'jpg',
-        'image/png'  => 'png',
+        'image/png' => 'png',
         'image/webp' => 'webp',
     ];
 
@@ -27,16 +27,16 @@ function salvarImagemCifra(array $arquivo): array
 
     if ($arquivo['error'] !== UPLOAD_ERR_OK) {
         $erros = [
-            UPLOAD_ERR_INI_SIZE   => 'A imagem excede o limite permitido pelo PHP.',
-            UPLOAD_ERR_FORM_SIZE  => 'A imagem excede o limite do formulário.',
-            UPLOAD_ERR_PARTIAL    => 'A imagem foi enviada parcialmente.',
+            UPLOAD_ERR_INI_SIZE => 'A imagem excede o limite permitido pelo PHP.',
+            UPLOAD_ERR_FORM_SIZE => 'A imagem excede o limite do formulário.',
+            UPLOAD_ERR_PARTIAL => 'A imagem foi enviada parcialmente.',
             UPLOAD_ERR_NO_TMP_DIR => 'A pasta temporária do servidor não existe.',
             UPLOAD_ERR_CANT_WRITE => 'O servidor não conseguiu gravar o arquivo.',
-            UPLOAD_ERR_EXTENSION  => 'Uma extensão do PHP bloqueou o upload.',
+            UPLOAD_ERR_EXTENSION => 'Uma extensão do PHP bloqueou o upload.',
         ];
 
         return [
-            'ok'   => false,
+            'ok' => false,
             'erro' => $erros[$arquivo['error']] ?? 'Falha no envio da imagem.',
         ];
     }
@@ -65,11 +65,11 @@ function salvarImagemCifra(array $arquivo): array
     }
 
     // 5. Define a pasta de destino
-    $pasta = __DIR__ . '/uploads/alunos/';
+    $pasta = dirname(__DIR__) . '/uploads/cifras/';
 
     if (!is_dir($pasta)) {
         if (!mkdir($pasta, 0755, true) && !is_dir($pasta)) {
-            return ['ok' => false, 'erro' => 'Não foi possível criar a pasta de fotos.'];
+            return ['ok' => false, 'erro' => 'Não foi possível criar a pasta de cifras.'];
         }
     }
 
@@ -88,9 +88,9 @@ function salvarImagemCifra(array $arquivo): array
     }
 
     // 7. Gera nome único
-    $extensao  = $permitidos[$mime];
+    $extensao = $permitidos[$mime];
     $nomeFinal = bin2hex(random_bytes(16)) . '.' . $extensao;
-    $destino   = $pasta . $nomeFinal;
+    $destino = $pasta . $nomeFinal;
 
     // 8. Salva a imagem
     if (!move_uploaded_file($arquivo['tmp_name'], $destino)) {
@@ -100,7 +100,14 @@ function salvarImagemCifra(array $arquivo): array
         return ['ok' => false, 'erro' => 'Falha ao salvar a imagem no servidor.'];
     }
 
-    return ['ok' => true, 'arquivo' => $nomeFinal];
+    // 9. Retorna sucesso com nome e caminho relativo
+    $caminhoRelativo = 'uploads/cifras/' . $nomeFinal;
+
+    return [
+        'ok' => true,
+        'arquivo' => $nomeFinal,
+        'caminho' => $caminhoRelativo,
+    ];
 }
 
 // Apaga o arquivo da foto no disco (se existir)
@@ -110,8 +117,7 @@ function apagarFotoCifra(?string $arquivo): void
         return;
     }
 
-    // basename() impede caminhos como ../../config.php
-    $caminho = __DIR__ . '../uploads/cifras/' . basename($arquivo);
+    $caminho = dirname(__DIR__) . '/uploads/cifras/' . basename($arquivo);
 
     if (is_file($caminho)) {
         unlink($caminho);

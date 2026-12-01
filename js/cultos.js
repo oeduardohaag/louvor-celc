@@ -1,3 +1,27 @@
+function escapeHtml(texto) {
+    return String(texto ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function normalizarCaminhoCifra(foto) {
+    if (!foto) return '';
+
+    let limpo = String(foto).trim().replace(/^\/+/, '');
+
+    // Corrige caminhos antigos ou duplicados que incluam config/uploads/cifras/
+    limpo = limpo.replace(/^config\/uploads\/cifras\//, 'uploads/cifras/');
+
+    if (limpo.startsWith('uploads/cifras/')) {
+        return limpo;
+    }
+
+    return `uploads/cifras/${limpo}`;
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     const btnAddMusica = document.getElementById('btn-adicionar-musica');
     const containerMusicas = document.getElementById('container-musicas');
@@ -60,10 +84,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     cardsCulto.forEach(card => {
         card.addEventListener('click', function () {
-            const nome = this.dataset.nome;
-            const data = this.dataset.data;
-            const hora = this.dataset.hora;
-            const escala = this.dataset.escala;
+            const nome = this.dataset.nome || '';
+            const data = this.dataset.data || '';
+            const hora = this.dataset.hora || '';
+            const escala = this.dataset.escala || '';
             const repertorio = JSON.parse(this.dataset.repertorio || '[]');
 
             document.getElementById('modal-data-hora').textContent = `${data} às ${hora}`;
@@ -77,13 +101,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 containerRepertorio.innerHTML = '<p class="culto-secao-vazia">Nenhuma música cadastrada neste culto.</p>';
             } else {
                 repertorio.forEach(m => {
+                    const caminhoCifra = normalizarCaminhoCifra(m.foto);
                     let htmlFoto = '';
-                    if (m.foto) {
+
+                    if (caminhoCifra !== '') {
+                        const caminhoEscapado = escapeHtml(caminhoCifra);
+                        const nomeEscapado = escapeHtml(m.nome);
                         htmlFoto = `
                             <div class="modal-cifra-box">
                                 <span class="modal-cifra-titulo">Foto da Cifra:</span>
-                                <a href="${m.foto}" target="_blank">
-                                    <img src="${m.foto}" alt="Cifra da música ${m.nome}" class="modal-cifra-img">
+                                <a href="${caminhoEscapado}" target="_blank" rel="noopener noreferrer">
+                                    <img src="${caminhoEscapado}" alt="Cifra da música ${nomeEscapado}" class="modal-cifra-img">
                                 </a>
                             </div>
                         `;
@@ -94,10 +122,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     cardMusica.innerHTML = `
                         <div class="modal-musica-header">
                             <div>
-                                <strong class="modal-musica-nome">${m.nome}</strong>
-                                <span class="modal-musica-versao"> - ${m.versao || 'Versão Padrão'}</span>
+                                <strong class="modal-musica-nome">${escapeHtml(m.nome)}</strong>
+                                <span class="modal-musica-versao"> - ${escapeHtml(m.versao || 'Versão Padrão')}</span>
                             </div>
-                            <span class="badge-tom">Tom: ${m.tom}</span>
+                            <span class="badge-tom">Tom: ${escapeHtml(m.tom)}</span>
                         </div>
                         ${htmlFoto}
                     `;

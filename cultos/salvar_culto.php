@@ -3,19 +3,16 @@ require "../auth/verificar_login.php";
 require_once "../config/conexao.php";
 require_once "../config/upload.php";
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../index.php");
-    exit;
-}
-
+// Recebe os dados do formulário
 $titulo = trim($_POST['titulo'] ?? '');
 $data = $_POST['data'] ?? '';
 $horario = $_POST['horario'] ?? '';
 $musicas = $_POST['musicas'] ?? [];
 $membros = $_POST['membros'] ?? [];
 
+// Valida os campos obrigatórios
 if ($titulo === '' || $data === '' || $horario === '') {
-    header("Location: criar_culto.php?erro=campos_obrigatorios");
+    header("Location: novo_culto.php?erro=campos_obrigatorios");
     exit;
 }
 
@@ -58,7 +55,7 @@ try {
                     $fotoPath = $resultadoUpload['caminho'];
                 }
             }
-            $stmtRep->execute([$cultoId, $musicaId, $tom, $fotoPath]);
+            $stmtRepertorio->execute([$cultoId, $musicaId, $tom, $fotoPath]);
         }
     }
 
@@ -78,7 +75,7 @@ try {
 } catch (Exception $e) {
     $pdo->rollBack();
     $mensagemErro = urlencode($e->getMessage());
-    header("Location: criar_culto.php?erro_msg={$mensagemErro}");
+    header("Location: novo_culto.php?erro_msg={$mensagemErro}");
     exit;
 }
 ?>

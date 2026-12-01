@@ -15,7 +15,7 @@ $sql = "SELECT c.*
 $params = [];
 
 if ($buscaCulto !== '') {
-    $sql .= " AND c.titulo LIKE ?";
+    $sql .= " AND c.nome LIKE ?";
     $params[] = "%$buscaCulto%";
 }
 
@@ -24,7 +24,7 @@ if ($buscaMembro !== '') {
     $params[] = "%$buscaMembro%";
 }
 
-$sql .= " ORDER BY c.data_culto DESC, c.hora_culto DESC";
+$sql .= " GROUP BY c.id ORDER BY c.data_culto DESC, c.hora_culto DESC";
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);

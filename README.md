@@ -44,25 +44,53 @@ Na prática, o sistema resolve problemas recorrentes na organização dos cultos
 ```text
 louvor-celc/
 ├── auth/
+│   ├── logout.php             # Encerramento de sessão
+│   ├── verificar_lider.php    # Verificar se o usuário logado tem o cargo de liderança no ministério
 │   └── verificar_login.php    # Proteção das páginas restritas
 ├── config/
 │   ├── conexao.php            # Conexão PDO com o MySQL
 │   └── upload.php             # Validação e manipulação segura de imagens
 ├── css/                       # Folhas de estilo modulares separadas por domínio
+│    ├── cultos.css
+│    ├── login.css
+│    ├── membros.css
+│    ├── musicas.css
+│    ├── navbar.css
+│    └── variables.css
 ├── cultos/                    # CRUD de cultos, repertório e escala
+│   ├── atualizar_culto.php
+│   ├── editar_culto.php
+│   ├── excluir_culto.php
+│   ├── novo_culto.php
+│   └── salvar_culto.php       
 ├── js/                        # Scripts de interação e manipulação do DOM
+│   ├── cultos.js
+│   └── membros.js     
 ├── membros/                   # CRUD de integrantes do ministério
+│   ├── atualizar_membro.php
+│   ├── editar_membro.php
+│   ├── excluir_membro.php
+│   ├── novo_membro.php
+│   └── salvar_membro.php  
 ├── musicas/                   # CRUD do catálogo de músicas
+│   ├── atualizar_musica.php
+│   ├── editar_musica.php
+│   ├── excluir_musica.php
+│   ├── nova_musica.php
+│   └── salvar_musica.php  
 ├── uploads/cifras/            # Armazenamento das imagens de cifras enviadas
 ├── index.php                  # Painel principal de cultos
 ├── login.php                  # Autenticação de usuários
-├── logout.php                 # Encerramento de sessão
 ├── membros.php                # Listagem de membros
-└── musicas.php                # Listagem de músicas
+├── musicas.php                # Listagem de músicas
+└── louvor_celc.sql            # Código com todas as tabelas para a criação do banco de dados do projeto
+
 ```
 
 ## Como Executar Localmente
 1. Necessário ter o XAMPP instalado no computador
-2. Faça um git clone dentro da pasta htdocs, do XAMPP
+2. Faça um "git clone" dentro da pasta htdocs, do XAMPP
 3. Ligue o Apache e o MySQL
-4. Em seu navegador, digite a URL: localhost/louvor-celc
+4. Abra o phpMyAdmin e cire um banco de dados com o nome "louvor_celc"
+5. Utilize o código do arquivo "louvor_celc.sql" para criar as tabelas necessárias e um usuário Líder
+6. Em seu navegador, digite a URL: localhost/louvor-celc
