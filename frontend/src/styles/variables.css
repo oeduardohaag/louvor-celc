@@ -1,0 +1,28 @@
+:root {
+  color-scheme: dark;
+  --bg: #0D0E11;
+  --surface: #16181D;
+  --surface-raised: #1E2128;
+  --surface-soft: #20232A;
+  --border: #272A32;
+  --border-strong: #2E323C;
+  --text: #F5F5F4;
+  --muted: #A8A29E;
+  --subtle: #777773;
+  --gold: #C69214;
+  --gold-hover: #D4A32A;
+  --gold-wash: rgba(198, 146, 20, .12);
+  --success: #76B798;
+  --success-wash: rgba(78, 160, 116, .13);
+  --warning: #D4A32A;
+  --warning-wash: rgba(212, 163, 42, .13);
+  --danger: #D47C72;
+  --danger-wash: rgba(212, 124, 114, .13);
+  --info: #82A8C9;
+  --info-wash: rgba(130, 168, 201, .13);
+  --sidebar-width: 248px;
+  --radius-sm: 9px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow: 0 24px 70px rgba(0, 0, 0, .42);
+}

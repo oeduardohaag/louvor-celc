@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1160">
+  <rect width="900" height="1160" fill="#f6f2e8"/>
+  <rect x="48" y="48" width="804" height="1064" rx="4" fill="none" stroke="#d8d0bf" stroke-width="2"/>
+  <text x="95" y="145" fill="#28251e" font-family="Georgia,serif" font-size="43">Bondade de Deus</text>
+  <text x="98" y="190" fill="#777164" font-family="Arial,sans-serif" font-size="18" letter-spacing="3">CIFRA DEMONSTRATIVA · TOM A</text>
+  <path d="M95 225h710" stroke="#c9c0ae" stroke-width="2"/>
+  <g fill="#4a4437" font-family="Georgia,serif" font-size="28">
+    <text x="100" y="300">A</text><text x="310" y="300">E</text><text x="520" y="300">F#m</text><text x="710" y="300">D</text>
+    <text x="100" y="475">A</text><text x="310" y="475">E</text><text x="520" y="475">F#m</text><text x="710" y="475">D</text>
+    <text x="100" y="650">F#m</text><text x="310" y="650">D</text><text x="520" y="650">A</text><text x="710" y="650">E</text>
+  </g>
+  <g stroke="#b7b09f" stroke-width="2"><path d="M95 330h710M95 356h710M95 382h710M95 408h710M95 434h710M95 505h710M95 531h710M95 557h710M95 583h710M95 609h710M95 680h710M95 706h710M95 732h710M95 758h710M95 784h710"/></g>
+  <g fill="#39362f" stroke="#39362f" stroke-width="5">
+    <ellipse cx="176" cy="384" rx="11" ry="8" transform="rotate(-20 176 384)"/><path d="M186 381v-70"/>
+    <ellipse cx="249" cy="357" rx="11" ry="8" transform="rotate(-20 249 357)"/><path d="M259 354v-64"/>
+    <ellipse cx="401" cy="409" rx="11" ry="8" transform="rotate(-20 401 409)"/><path d="M411 406v-80"/>
+    <ellipse cx="603" cy="558" rx="11" ry="8" transform="rotate(-20 603 558)"/><path d="M613 555v-65"/>
+    <ellipse cx="730" cy="731" rx="11" ry="8" transform="rotate(-20 730 731)"/><path d="M740 728v-77"/>
+  </g>
+  <g fill="#5e594e" font-family="Arial,sans-serif" font-size="17"><text x="98" y="890">VERSO 1 · CIFRA DE DEMONSTRAÇÃO</text><text x="98" y="930">[linha musical de exemplo]</text><text x="98" y="969">[progressão harmônica para prévia]</text><text x="98" y="1034">REFRÃO · TOM A</text></g>
+  <text x="98" y="1080" fill="#aaa392" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">LOUVOR CELC · PRÉVIA DE DEMONSTRAÇÃO</text>
+</svg>
